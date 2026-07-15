@@ -2,16 +2,22 @@ const axios = require("axios");
 
 async function getRecommandation(req, res) {
   try {
-    const { culture, sousSerre, arbresOmbrage, irrigation, meteoDescription, temperature } = req.body;
+    const { culture, surface, sousSerre, arbresOmbrage, irrigation, meteoDescription, temperature, previsions } = req.body;
 
-    const prompt = `Tu es un conseiller agricole expert en Algérie. Voici les informations d'une parcelle agricole :
+    const previsionsText = previsions
+      ? previsions.map((p, i) => `+${i * 3}h: ${p.temp}°C, ${p.desc}`).join(" | ")
+      : "";
+
+    const prompt = `Tu es un conseiller agricole expert en Algérie, spécialisé dans les conditions climatiques locales. Voici les informations précises d'une parcelle agricole :
 - Culture : ${culture}
+- Surface : ${surface} hectares
 - Sous serre : ${sousSerre ? "oui" : "non"}
 - Arbres d'ombrage à proximité : ${arbresOmbrage ? "oui" : "non"}
 - Type d'irrigation : ${irrigation}
-- Météo prévue : ${meteoDescription}, température : ${temperature}°C
+- Météo actuelle : ${meteoDescription}, ${temperature}°C
+- Prévisions sur 24h : ${previsionsText}
 
-Donne un conseil agricole court, concret et pratique (3-4 phrases maximum) pour aider l'agriculteur à protéger sa culture selon ces conditions météo.
+Donne un conseil agricole précis, concret et actionnable (4-5 phrases maximum) pour aider l'agriculteur à protéger sa culture selon ces conditions météo actuelles et à venir. Mentionne des actions concrètes (quand irriguer, quand surveiller, mesures préventives spécifiques à cette culture et ce contexte).
 
 IMPORTANT : réponds en 3 langues, dans cet ordre exact, séparées par le séparateur "|||" :
 1. Arabe
