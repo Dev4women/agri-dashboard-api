@@ -11,7 +11,15 @@ async function getRecommandation(req, res) {
 - Type d'irrigation : ${irrigation}
 - Météo prévue : ${meteoDescription}, température : ${temperature}°C
 
-Donne un conseil agricole court, concret et pratique (3-4 phrases maximum) pour aider l'agriculteur à protéger sa culture selon ces conditions météo.`;
+Donne un conseil agricole court, concret et pratique (3-4 phrases maximum) pour aider l'agriculteur à protéger sa culture selon ces conditions météo.
+
+IMPORTANT : réponds en 3 langues, dans cet ordre exact, séparées par le séparateur "|||" :
+1. Arabe
+2. Français
+3. Anglais
+
+Format de réponse attendu (respecte exactement ce format) :
+[texte en arabe]|||[texte en français]|||[texte en anglais]`;
 
     const apiKey = process.env.GEMINI_API_KEY;
     const response = await axios.post(
@@ -21,8 +29,16 @@ Donne un conseil agricole court, concret et pratique (3-4 phrases maximum) pour 
       }
     );
 
-    const recommandation = response.data.candidates[0].content.parts[0].text;
-    res.json({ recommandation });
+    const rawText = response.data.candidates[0].content.parts[0].text;
+    const [arabe, francais, anglais] = rawText.split("|||").map((t) => t.trim());
+
+    res.json({
+      recommandation: {
+        ar: arabe,
+        fr: francais,
+        en: anglais,
+      },
+    });
   } catch (err) {
     res.status(500).json({ message: "Erreur IA : " + (err.response?.data?.error?.message || err.message) });
   }
